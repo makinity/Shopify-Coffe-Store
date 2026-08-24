@@ -1,0 +1,266 @@
+{% comment %}
+  header.liquid — Maki Coffee Co.
+  Sticky top navigation with store name/logo, main menu, and icons.
+  Uses the Skeleton theme's header-group section wrapper.
+
+  KEY CONCEPT — Sticky header:
+  position: sticky on the <header> keeps it at the top as the user scrolls.
+  The JS below adds a .scrolled class when the user scrolls down, which
+  adds a solid background and shadow so it doesn't disappear into a hero image.
+{% endcomment %}
+
+<header class="site-header full-width" id="site-header">
+  <div class="site-header__inner">
+
+    {%- comment %} Branding — logo image if set, otherwise store name text {%- endcomment %}
+    <div class="site-header__brand">
+      {%- if section.settings.logo != blank -%}
+        <a href="{{ routes.root_url }}" class="site-header__logo-link" aria-label="{{ shop.name }}">
+          {{
+            section.settings.logo
+            | image_url: width: 300
+            | image_tag:
+              class: 'site-header__logo',
+              alt: shop.name,
+              width: section.settings.logo_width,
+              loading: 'eager'
+          }}
+        </a>
+      {%- else -%}
+        <a href="{{ routes.root_url }}" class="site-header__store-name">
+          {{ shop.name }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- comment %} Main navigation {%- endcomment %}
+    {%- if section.settings.menu != blank -%}
+      <nav class="site-header__nav" aria-label="Main navigation">
+        <ul class="site-header__menu" role="list">
+          {%- for link in section.settings.menu.links -%}
+            <li class="site-header__menu-item">
+              <a
+                href="{{ link.url }}"
+                class="site-header__menu-link{% if link.active %} is-active{% endif %}"
+              >
+                {{ link.title | escape }}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    {%- comment %} Right-side icons — account + cart {%- endcomment %}
+    <div class="site-header__icons">
+
+      {%- if shop.customer_accounts_enabled -%}
+        <shopify-account
+          menu="{{ section.settings.customer_account_menu }}"
+          class="site-header__icon-btn"
+          aria-label="Account"
+        >
+          {{ 'icon-account.svg' | inline_asset_content }}
+        </shopify-account>
+      {%- endif -%}
+
+      <a
+        href="{{ routes.cart_url }}"
+        class="site-header__icon-btn site-header__cart"
+        aria-label="Cart {% if cart.item_count > 0 %}({{ cart.item_count }} items){% endif %}"
+      >
+        {{ 'icon-cart.svg' | inline_asset_content }}
+        {%- if cart.item_count > 0 -%}
+          <span class="site-header__cart-count" aria-hidden="true">
+            {{ cart.item_count }}
+          </span>
+        {%- endif -%}
+      </a>
+
+    </div>
+  </div>
+</header>
+
+{% stylesheet %}
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    background-color: var(--color-brand-dark);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 5rem;
+    padding: 0 var(--page-margin);
+    max-width: var(--page-width);
+    margin: 0 auto;
+    gap: 2rem;
+  }
+
+  /* ── Brand / Logo ── */
+  .site-header__logo-link {
+    display: block;
+    text-decoration: none;
+  }
+
+  .site-header__logo {
+    height: 2.5rem;
+    width: auto;
+    display: block;
+  }
+
+  .site-header__store-name {
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+
+  .site-header__store-name:hover {
+    color: var(--color-brand-secondary);
+  }
+
+  /* ── Nav ── */
+  .site-header__menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .site-header__menu-link {
+    display: block;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .site-header__menu-link:hover,
+  .site-header__menu-link.is-active {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .site-header__menu-link.is-active {
+    color: var(--color-brand-secondary);
+  }
+
+  /* ── Icons ── */
+  .site-header__icons {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .site-header__icon-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .site-header__icon-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+  }
+
+  .site-header__icon-btn svg {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  /* Cart count badge */
+  .site-header__cart-count {
+    position: absolute;
+    top: 0.2rem;
+    right: 0.2rem;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0 0.2rem;
+    background-color: var(--color-brand-secondary);
+    color: var(--color-brand-dark);
+    font-size: 0.65rem;
+    font-weight: 800;
+    line-height: 1.1rem;
+    text-align: center;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  /* ── Mobile — hide nav links, keep icons ── */
+  @media (max-width: 768px) {
+    .site-header__nav {
+      display: none;
+    }
+
+    .site-header__inner {
+      gap: 1rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.header",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image",
+      "info": "Recommended: SVG or PNG with transparent background, max 300px wide."
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 80,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 160
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Main menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "link_list",
+      "id": "customer_account_menu",
+      "label": "Customer account menu",
+      "default": "customer-account-main-menu"
+    }
+  ]
+}
+{% endschema %}

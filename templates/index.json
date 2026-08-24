@@ -1,0 +1,88 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "eyebrow": "Specialty Coffee",
+        "heading": "From Seed to Cup.",
+        "subheading": "Thoughtfully sourced, carefully roasted. Maki Coffee Co. brings you the world's finest beans, one cup at a time.",
+        "cta_label": "Shop Coffee",
+        "secondary_cta_label": "Our Story",
+        "min_height": 85
+      }
+    },
+    "featured-products": {
+      "type": "featured-products",
+      "settings": {
+        "eyebrow": "Our Selection",
+        "heading": "The Maki Collection",
+        "subheading": "Explore our signature roasts, ethically sourced from farms around the world.",
+        "product_count": 4,
+        "show_view_all": true,
+        "view_all_label": "View All Coffees"
+      }
+    },
+    "our-story": {
+      "type": "our-story",
+      "settings": {
+        "eyebrow": "Our Story",
+        "heading": "Rooted in Passion, Grown with Purpose.",
+        "body": "<p>Maki Coffee Co. was born from a simple belief — that a great cup of coffee should tell a story. We work directly with small-scale farms across Ethiopia, Colombia, and Guatemala, building lasting relationships that benefit farmers and produce exceptional beans.</p><p>Every roast is a conversation between origin and craft. We roast in small batches to preserve the unique character of each bean, so your cup is always fresh, always intentional.</p>",
+        "cta_label": "Learn More"
+      },
+      "blocks": {
+        "bullet-1": {
+          "type": "bullet",
+          "settings": {
+            "icon": "🌱",
+            "label": "Ethically Sourced",
+            "description": "Direct trade with farms in Ethiopia, Colombia, and Guatemala."
+          }
+        },
+        "bullet-2": {
+          "type": "bullet",
+          "settings": {
+            "icon": "🔥",
+            "label": "Small-Batch Roasted",
+            "description": "Every order roasted fresh within 48 hours of shipping."
+          }
+        },
+        "bullet-3": {
+          "type": "bullet",
+          "settings": {
+            "icon": "📦",
+            "label": "Free Shipping Over $35",
+            "description": "Fast, reliable delivery straight to your door."
+          }
+        }
+      },
+      "block_order": ["bullet-1", "bullet-2", "bullet-3"]
+    },
+    "why-our-coffee": {
+      "type": "why-our-coffee",
+      "settings": {
+        "eyebrow": "Why Maki",
+        "heading": "Coffee That Cares",
+        "subheading": "We believe great coffee starts long before the roast — with the people, the soil, and the process."
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "eyebrow": "Stay in the Loop",
+        "heading": "Get 10% Off Your First Order",
+        "subheading": "Join our community of coffee lovers. Brewing tips, new roasts, and exclusive offers — straight to your inbox.",
+        "input_placeholder": "Your email address",
+        "button_label": "Subscribe",
+        "fine_print": "No spam, ever. Unsubscribe at any time."
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "featured-products",
+    "our-story",
+    "why-our-coffee",
+    "newsletter"
+  ]
+}

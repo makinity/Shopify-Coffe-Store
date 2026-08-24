@@ -1,0 +1,27 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "current": {
+    "type_primary_font": "playfair_display_n4",
+    "type_body_font": "dm_sans_n4",
+    "max_page_width": "110rem",
+    "min_page_margin": 20,
+    "background_color": "#FAF7F2",
+    "foreground_color": "#2C1810",
+    "input_corner_radius": 4,
+    "brand_primary": "#6B3A2A",
+    "brand_secondary": "#C8965A",
+    "brand_accent": "#2D4A3E",
+    "brand_cream": "#FAF7F2",
+    "brand_dark": "#2C1810",
+    "brand_light_brown": "#E8D5C0",
+    "brand_muted": "#8B6B5A"
+  }
+}

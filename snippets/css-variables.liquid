@@ -1,0 +1,51 @@
+{% comment %}
+  css-variables.liquid
+  Injected into <head> on every page via theme.liquid.
+  Maps Shopify theme settings → CSS custom properties used throughout the theme.
+
+  WHY THIS PATTERN:
+  Shopify's settings_schema.json defines the controls in the theme editor.
+  settings_data.json stores the merchant's saved values.
+  This snippet reads those values at render time and outputs them as CSS variables,
+  so every section can use var(--color-brand-primary) etc. without hardcoding hex values.
+{% endcomment %}
+
+{% style %}
+  {%- comment %} Load all font weight/style variants with font-display: swap for performance -{% endcomment %}
+  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+
+  :root {
+    /* ── Typography ────────────────────────────────── */
+    --font-primary--family:   {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
+    --font-primary--style:    {{ settings.type_primary_font.style }};
+    --font-primary--weight:   {{ settings.type_primary_font.weight }};
+
+    /* ── Layout ────────────────────────────────────── */
+    --page-width:             {{ settings.max_page_width }};
+    --page-margin:            {{ settings.min_page_margin }}px;
+    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+
+    /* ── Page Base Colors (Skeleton compatibility) ── */
+    --color-background:       {{ settings.background_color }};
+    --color-foreground:       {{ settings.foreground_color }};
+
+    /* ── Maki Coffee Co. Brand Palette ────────────── */
+    --color-brand-primary:      {{ settings.brand_primary }};
+    --color-brand-secondary:    {{ settings.brand_secondary }};
+    --color-brand-accent:       {{ settings.brand_accent }};
+    --color-brand-cream:        {{ settings.brand_cream }};
+    --color-brand-dark:         {{ settings.brand_dark }};
+    --color-brand-light-brown:  {{ settings.brand_light_brown }};
+    --color-brand-muted:        {{ settings.brand_muted }};
+    --color-brand-white:        #FFFFFF;
+
+    /* ── Semantic Aliases (used in sections) ──────── */
+    --color-primary:            {{ settings.brand_primary }};
+    --color-primary-hover:      {{ settings.brand_secondary }};
+    --color-border:             {{ settings.brand_light_brown }};
+    --color-muted:              {{ settings.brand_muted }};
+  }
+{% endstyle %}

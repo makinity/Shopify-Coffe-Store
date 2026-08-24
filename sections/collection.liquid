@@ -1,0 +1,246 @@
+{% comment %}
+  collection.liquid — Maki Coffee Co.
+  Collection page: header, filter bar, product grid with pagination.
+  Uses the shared product-card snippet for consistent card rendering.
+
+  KEY CONCEPT — Pagination:
+  {% paginate collection.products by N %} splits the product list into
+  pages. The paginate object contains prev/next URLs.
+  {{ paginate | default_pagination }} renders Shopify's built-in
+  page links — you can style those with .pagination selectors.
+{% endcomment %}
+
+<div class="collection-page">
+
+  {%- comment %} Collection header {%- endcomment %}
+  <div class="collection-page__header">
+    <h1 class="collection-page__title">{{ collection.title | escape }}</h1>
+
+    {%- if collection.description != blank -%}
+      <div class="collection-page__description rte">
+        {{ collection.description }}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- comment %}
+    Filter + sort bar.
+    collection.filters and collection.sort_options are available when
+    "Filters" is enabled in Shopify Admin → Online Store → Navigation.
+  {%- endcomment %}
+  <div class="collection-page__toolbar">
+    <p class="collection-page__count">
+      {{ collection.products_count }}
+      {%- if collection.products_count == 1 -%} product{%- else -%} products{%- endif -%}
+    </p>
+
+    <div class="collection-page__sort">
+      {%- if collection.sort_options.size > 0 -%}
+        <label for="collection-sort" class="collection-page__sort-label">Sort by</label>
+        <select
+          id="collection-sort"
+          name="sort_by"
+          class="collection-page__sort-select"
+          onchange="window.location.href = window.location.pathname + '?sort_by=' + this.value"
+        >
+          {%- for option in collection.sort_options -%}
+            <option
+              value="{{ option.value }}"
+              {% if collection.sort_by == option.value %}selected{% endif %}
+            >
+              {{ option.name | escape }}
+            </option>
+          {%- endfor -%}
+        </select>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment %} Product grid {%- endcomment %}
+  {% paginate collection.products by 12 %}
+
+    {%- if collection.products.size > 0 -%}
+      <ul class="product-grid collection-page__grid" role="list">
+        {%- for product in collection.products -%}
+          <li>
+            {% render 'product-card',
+              product: product,
+              show_atc: true,
+              image_loading: 'lazy'
+            %}
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      {%- comment %} Pagination {%- endcomment %}
+      {%- if paginate.pages > 1 -%}
+        <nav class="collection-page__pagination" aria-label="Pagination">
+          {{ paginate | default_pagination }}
+        </nav>
+      {%- endif -%}
+
+    {%- else -%}
+      <div class="collection-page__empty">
+        <p class="collection-page__empty-heading">No products found.</p>
+        <p class="collection-page__empty-text">Check back soon or explore our other collections.</p>
+        <a href="{{ routes.root_url }}" class="btn btn--primary">Back to Home</a>
+      </div>
+    {%- endif -%}
+
+  {% endpaginate %}
+
+</div>
+
+{% stylesheet %}
+  .collection-page {
+    padding: 4rem 0;
+  }
+
+  /* ── Header ── */
+  .collection-page__header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .collection-page__title {
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    color: var(--color-brand-dark);
+    margin-bottom: 0.75rem;
+  }
+
+  .collection-page__description.rte {
+    font-size: 1rem;
+    color: var(--color-muted);
+    line-height: 1.7;
+    max-width: 70ch;
+  }
+
+  /* ── Toolbar ── */
+  .collection-page__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .collection-page__count {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .collection-page__sort {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .collection-page__sort-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .collection-page__sort-select {
+    font-size: 0.875rem;
+    padding: 0.45rem 2rem 0.45rem 0.75rem;
+    border: 1.5px solid var(--color-border);
+    border-radius: 4px;
+    background-color: #FFFFFF;
+    color: var(--color-brand-dark);
+    appearance: none;
+    /* Custom dropdown arrow */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238B6B5A' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    cursor: pointer;
+  }
+
+  .collection-page__sort-select:focus {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+
+  /* ── Grid — reuses .product-grid from featured-products.liquid ── */
+  .collection-page__grid {
+    margin-bottom: 3rem;
+  }
+
+  /* ── Pagination ── */
+  .collection-page__pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 3rem;
+  }
+
+  /* Shopify default_pagination outputs .pagination */
+  .pagination {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pagination li a,
+  .pagination li span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 0.6rem;
+    border: 1.5px solid var(--color-border);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--color-brand-dark);
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .pagination li a:hover {
+    border-color: var(--color-brand-primary);
+    color: var(--color-brand-primary);
+  }
+
+  .pagination li.current span {
+    background-color: var(--color-brand-primary);
+    border-color: var(--color-brand-primary);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  /* ── Empty state ── */
+  .collection-page__empty {
+    text-align: center;
+    padding: 5rem 1rem;
+  }
+
+  .collection-page__empty-heading {
+    font-size: 1.5rem;
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    color: var(--color-brand-dark);
+    margin-bottom: 0.75rem;
+  }
+
+  .collection-page__empty-text {
+    color: var(--color-muted);
+    margin-bottom: 2rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.collection",
+  "settings": [],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

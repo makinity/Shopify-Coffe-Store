@@ -1,0 +1,260 @@
+{% comment %}
+  newsletter.liquid — Maki Coffee Co.
+
+  A full-width signup banner section. Uses Shopify's native
+  {% form 'customer' %} tag with the 'contact[tags]' hidden field
+  to tag subscribers — no third-party app needed at this stage.
+
+  KEY CONCEPT — Shopify forms:
+  {% form 'customer' %} generates a POST to /contact that creates or
+  updates a customer record. Adding contact[tags] with value 'newsletter'
+  auto-tags subscribers so you can segment them in the Shopify admin.
+{% endcomment %}
+
+<div class="newsletter full-width">
+  <div class="newsletter__inner">
+
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="newsletter__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    <h2 class="newsletter__heading">{{ section.settings.heading | escape }}</h2>
+
+    {%- if section.settings.subheading != blank -%}
+      <p class="newsletter__subheading">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+
+    {%- comment %}
+      form 'customer' submits to /contact.
+      type='contact' makes Shopify treat this as a contact/subscribe action.
+      contact[tags] tags the new customer record as 'newsletter'.
+    {%- endcomment %}
+    <div class="newsletter__form-wrapper">
+      {% form 'customer', class: 'newsletter__form' %}
+
+        {%- if form.posted_successfully? -%}
+          <p class="newsletter__success">
+            🎉 {{ section.settings.success_message | default: "You're in! Check your inbox for a welcome treat." | escape }}
+          </p>
+        {%- else -%}
+
+          {%- if form.errors -%}
+            <p class="newsletter__error">{{ form.errors | default_errors }}</p>
+          {%- endif -%}
+
+          <input type="hidden" name="contact[tags]" value="newsletter">
+
+          <div class="newsletter__fields">
+            <label for="newsletter-email" class="visually-hidden">
+              {{ section.settings.input_placeholder | default: 'Your email address' | escape }}
+            </label>
+            <input
+              id="newsletter-email"
+              type="email"
+              name="contact[email]"
+              class="newsletter__input"
+              placeholder="{{ section.settings.input_placeholder | default: 'Your email address' | escape }}"
+              required
+              autocomplete="email"
+            >
+            <button type="submit" class="btn btn--primary newsletter__submit">
+              {{ section.settings.button_label | default: 'Subscribe' | escape }}
+            </button>
+          </div>
+
+          {%- if section.settings.fine_print != blank -%}
+            <p class="newsletter__fine-print">{{ section.settings.fine_print | escape }}</p>
+          {%- endif -%}
+
+        {%- endif -%}
+      {% endform %}
+    </div>
+
+  </div>
+</div>
+
+{% stylesheet %}
+  .newsletter {
+    background-color: var(--color-brand-accent);
+    padding: 5rem var(--page-margin);
+    text-align: center;
+  }
+
+  .newsletter__inner {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .newsletter__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-brand-secondary);
+    margin-bottom: 1rem;
+  }
+
+  .newsletter__heading {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    color: #FFFFFF;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .newsletter__subheading {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 2.5rem;
+    line-height: 1.65;
+  }
+
+  /* ── Form ── */
+  .newsletter__fields {
+    display: flex;
+    gap: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  }
+
+  .newsletter__input {
+    flex: 1;
+    padding: 0.85rem 1.25rem;
+    border: none;
+    font-size: 0.95rem;
+    outline: none;
+    background-color: #FFFFFF;
+    color: var(--color-brand-dark);
+    border-radius: 0;
+  }
+
+  .newsletter__input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .newsletter__input:focus {
+    background-color: #FFFDF9;
+  }
+
+  .newsletter__submit {
+    border-radius: 0;
+    white-space: nowrap;
+    padding: 0.85rem 1.5rem;
+    background-color: var(--color-brand-primary);
+    color: #FFFFFF;
+    border: none;
+    font-size: 0.85rem;
+  }
+
+  .newsletter__submit:hover {
+    background-color: var(--color-brand-dark);
+    transform: none;
+  }
+
+  .newsletter__fine-print {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.55);
+    margin-top: 1rem;
+  }
+
+  .newsletter__success {
+    font-size: 1.1rem;
+    color: #FFFFFF;
+    font-weight: 600;
+    padding: 1.5rem;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+  }
+
+  .newsletter__error {
+    color: #FFB3A7;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 540px) {
+    .newsletter__fields {
+      flex-direction: column;
+      border-radius: 6px;
+    }
+
+    .newsletter__input,
+    .newsletter__submit {
+      border-radius: 0;
+      width: 100%;
+    }
+
+    .newsletter__input {
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "tag": "section",
+  "class": "section-newsletter",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Stay in the Loop"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Get 10% Off Your First Order"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Join our community of coffee lovers. Brewing tips, new roasts, and exclusive offers — straight to your inbox."
+    },
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "input_placeholder",
+      "label": "Input placeholder",
+      "default": "Your email address"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "fine_print",
+      "label": "Fine print",
+      "default": "No spam, ever. Unsubscribe at any time."
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "You're in! Check your inbox for a welcome treat."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter",
+      "category": "Marketing"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,123 @@
+{% comment %}
+  snippets/chatbot.liquid — Maki Coffee Co.
+  Reusable floating chatbot widget.
+
+  USAGE: {% render 'chatbot' %}
+  Add this line anywhere in layout/theme.liquid (before </body>).
+
+  GEMINI INTEGRATION SLOT:
+  Search for "GEMINI_API_SLOT" in the JS below to find where
+  to plug in your API call when you're ready.
+
+  CURRENT STATE:
+  - UI fully functional (open/close, send message, typing indicator)
+  - Responses are placeholder echo until API is connected
+{% endcomment %}
+
+<div class="chatbot" id="chatbot" aria-label="Chat with Maki Coffee Co." role="complementary">
+
+  {%- comment %} Floating trigger button {%- endcomment %}
+  <button
+    class="chatbot__trigger"
+    id="chatbot-trigger"
+    aria-label="Open chat"
+    aria-expanded="false"
+    aria-controls="chatbot-window"
+    type="button"
+  >
+    <span class="chatbot__trigger-icon chatbot__trigger-icon--open" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Robot face -->
+        <rect x="3" y="7" width="18" height="13" rx="2"/>
+        <circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/>
+        <circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/>
+        <line x1="9" y1="17" x2="15" y2="17"/>
+        <line x1="12" y1="7" x2="12" y2="4"/>
+        <circle cx="12" cy="3" r="1"/>
+        <line x1="3" y1="13" x2="1" y2="13"/>
+        <line x1="23" y1="13" x2="21" y2="13"/>
+      </svg>
+    </span>
+    <span class="chatbot__trigger-icon chatbot__trigger-icon--close" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </span>
+    <span class="chatbot__badge" id="chatbot-badge" aria-hidden="true" hidden>1</span>
+  </button>
+
+  {%- comment %} Chat window {%- endcomment %}
+  <div
+    class="chatbot__window"
+    id="chatbot-window"
+    role="dialog"
+    aria-label="Chat window"
+    aria-hidden="true"
+  >
+    {%- comment %} Header {%- endcomment %}
+    <div class="chatbot__header">
+      <div class="chatbot__header-info">
+        <div class="chatbot__avatar" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="7" width="18" height="13" rx="2"/>
+            <circle cx="9" cy="13" r="1.5" fill="currentColor" stroke="none"/>
+            <circle cx="15" cy="13" r="1.5" fill="currentColor" stroke="none"/>
+            <line x1="9" y1="17" x2="15" y2="17"/>
+            <line x1="12" y1="7" x2="12" y2="4"/>
+            <circle cx="12" cy="3" r="1"/>
+            <line x1="3" y1="13" x2="1" y2="13"/>
+            <line x1="23" y1="13" x2="21" y2="13"/>
+          </svg>
+        </div>
+        <div>
+          <p class="chatbot__header-name">Maki Assistant</p>
+          <p class="chatbot__header-status">
+            <span class="chatbot__status-dot" aria-hidden="true"></span>
+            Online
+          </p>
+        </div>
+      </div>
+      <button class="chatbot__close-btn" id="chatbot-close" type="button" aria-label="Close chat">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    {%- comment %} Messages area {%- endcomment %}
+    <div class="chatbot__messages" id="chatbot-messages" role="log" aria-live="polite" aria-label="Chat messages">
+      {%- comment %} Initial bot greeting — rendered server-side for speed {%- endcomment %}
+      <div class="chatbot__message chatbot__message--bot">
+        <div class="chatbot__bubble">
+          👋 Hi! I'm Maki, your coffee guide. Ask me anything — roast recommendations, brewing tips, or order help!
+        </div>
+        <time class="chatbot__time" datetime="{{ 'now' | date: '%Y-%m-%dT%H:%M' }}">
+          {{ 'now' | date: '%I:%M %p' }}
+        </time>
+      </div>
+    </div>
+
+    {%- comment %} Input area {%- endcomment %}
+    <form class="chatbot__input-area" id="chatbot-form" autocomplete="off">
+      <label for="chatbot-input" class="visually-hidden">Type a message</label>
+      <input
+        type="text"
+        id="chatbot-input"
+        class="chatbot__input"
+        placeholder="Ask about our coffee..."
+        maxlength="500"
+        aria-label="Type a message"
+      >
+      <button type="submit" class="chatbot__send-btn" aria-label="Send message">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </form>
+
+    <p class="chatbot__footer-note">Powered by Gemini AI</p>
+  </div>
+</div>

@@ -1,0 +1,150 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Maki Coffee Co.",
+    "theme_version": "1.0.0",
+    "theme_author": "Mark Vencent Juntilla",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://support.shopify.com/"
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Fonts"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_primary_font",
+        "default": "playfair_display_n4",
+        "label": "Heading font",
+        "info": "Used for all headings. Serif fonts like Playfair Display work well for a premium coffee brand."
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "default": "dm_sans_n4",
+        "label": "Body font",
+        "info": "Used for paragraphs, labels, and UI text."
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Page"
+      },
+      {
+        "type": "color",
+        "id": "background_color",
+        "default": "#FAF7F2",
+        "label": "Page background",
+        "info": "Warm cream — the base page background."
+      },
+      {
+        "type": "color",
+        "id": "foreground_color",
+        "default": "#2C1810",
+        "label": "Page text",
+        "info": "Dark roast brown — the default body text color."
+      },
+      {
+        "type": "header",
+        "content": "Brand Palette"
+      },
+      {
+        "type": "color",
+        "id": "brand_primary",
+        "default": "#6B3A2A",
+        "label": "Primary (Espresso Brown)",
+        "info": "Used for buttons, links, and primary actions."
+      },
+      {
+        "type": "color",
+        "id": "brand_secondary",
+        "default": "#C8965A",
+        "label": "Secondary (Caramel Gold)",
+        "info": "Used for highlights, hover states, and eyebrow labels."
+      },
+      {
+        "type": "color",
+        "id": "brand_accent",
+        "default": "#2D4A3E",
+        "label": "Accent (Forest Green)",
+        "info": "Used for accents, tags, and contrast elements."
+      },
+      {
+        "type": "color",
+        "id": "brand_cream",
+        "default": "#FAF7F2",
+        "label": "Cream (Background)",
+        "info": "Warm off-white used for section backgrounds and cards."
+      },
+      {
+        "type": "color",
+        "id": "brand_dark",
+        "default": "#2C1810",
+        "label": "Dark Roast (Headings)",
+        "info": "Deep dark brown for headings and high-contrast text."
+      },
+      {
+        "type": "color",
+        "id": "brand_light_brown",
+        "default": "#E8D5C0",
+        "label": "Light Latte (Borders)",
+        "info": "Soft warm brown for card borders, dividers, and subtle backgrounds."
+      },
+      {
+        "type": "color",
+        "id": "brand_muted",
+        "default": "#8B6B5A",
+        "label": "Muted (Secondary Text)",
+        "info": "Used for subheadings, captions, and supporting text."
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "select",
+        "id": "max_page_width",
+        "label": "Page width",
+        "options": [
+          {
+            "value": "90rem",
+            "label": "Narrow (1440px)"
+          },
+          {
+            "value": "110rem",
+            "label": "Wide (1760px)"
+          }
+        ],
+        "default": "110rem"
+      },
+      {
+        "type": "range",
+        "id": "min_page_margin",
+        "min": 10,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "Page margin",
+        "default": 20
+      },
+      {
+        "type": "range",
+        "id": "input_corner_radius",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "unit": "px",
+        "label": "Input corner radius",
+        "default": 4
+      }
+    ]
+  }
+]

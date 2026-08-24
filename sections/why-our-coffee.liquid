@@ -1,0 +1,357 @@
+{% comment %}
+  why-our-coffee.liquid — Maki Coffee Co.
+  Phase 4: Fully custom section built from scratch with a block repeater.
+
+  This is the clearest example of Shopify's section + schema system:
+  - Section-level settings: heading, subheading, background style
+  - Blocks: repeatable feature cards (icon, heading, body)
+    Merchants can add, remove, and reorder blocks in the theme editor
+    with zero code changes.
+
+  KEY CONCEPT — Block types:
+  A schema can define multiple block types (e.g. 'feature', 'stat', 'quote').
+  Each type can have different settings. Here we use one type: 'feature'.
+  The theme editor shows an "Add block" button that renders a new card.
+
+  KEY CONCEPT — section.blocks.size:
+  Always check if blocks exist before rendering the grid.
+  An empty section should still look reasonable in the theme editor.
+{% endcomment %}
+
+<div class="why-coffee{% if section.settings.bg_style == 'dark' %} why-coffee--dark{% elsif section.settings.bg_style == 'accent' %} why-coffee--accent{% endif %}">
+
+  <div class="why-coffee__header">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="why-coffee__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    <h2 class="why-coffee__heading">{{ section.settings.heading | escape }}</h2>
+
+    {%- if section.settings.subheading != blank -%}
+      <p class="why-coffee__subheading">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <ul
+      class="why-coffee__grid"
+      role="list"
+      style="--col-count: {{ section.settings.columns }};"
+    >
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'feature' -%}
+          <li class="why-coffee__card" {{ block.shopify_attributes }}>
+
+            {%- if block.settings.icon != blank -%}
+              <div class="why-coffee__icon" aria-hidden="true">
+                {{ block.settings.icon }}
+              </div>
+            {%- endif -%}
+
+            {%- if block.settings.heading != blank -%}
+              <h3 class="why-coffee__card-heading">{{ block.settings.heading | escape }}</h3>
+            {%- endif -%}
+
+            {%- if block.settings.body != blank -%}
+              <p class="why-coffee__card-body">{{ block.settings.body | escape }}</p>
+            {%- endif -%}
+
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  {%- else -%}
+    <p class="why-coffee__empty-notice">
+      Add feature blocks in the theme editor to populate this section.
+    </p>
+  {%- endif -%}
+
+</div>
+
+{% stylesheet %}
+  .why-coffee {
+    padding: 6rem 0;
+    background-color: var(--color-brand-cream);
+  }
+
+  /* Background variants controlled by schema 'bg_style' setting */
+  .why-coffee--dark {
+    background-color: var(--color-brand-dark);
+  }
+
+  .why-coffee--accent {
+    background-color: var(--color-brand-accent);
+  }
+
+  .why-coffee--dark .why-coffee__heading,
+  .why-coffee--dark .why-coffee__card-heading,
+  .why-coffee--accent .why-coffee__heading,
+  .why-coffee--accent .why-coffee__card-heading {
+    color: #FFFFFF;
+  }
+
+  .why-coffee--dark .why-coffee__eyebrow,
+  .why-coffee--accent .why-coffee__eyebrow {
+    color: var(--color-brand-secondary);
+  }
+
+  .why-coffee--dark .why-coffee__subheading,
+  .why-coffee--dark .why-coffee__card-body,
+  .why-coffee--accent .why-coffee__subheading,
+  .why-coffee--accent .why-coffee__card-body {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  /* ── Header ── */
+  .why-coffee__header {
+    text-align: center;
+    margin-bottom: 4rem;
+    max-width: 65ch;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .why-coffee__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-brand-secondary);
+    margin-bottom: 0.75rem;
+  }
+
+  .why-coffee__heading {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    color: var(--color-brand-dark);
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .why-coffee__subheading {
+    font-size: 1rem;
+    color: var(--color-muted);
+    line-height: 1.7;
+  }
+
+  /* ── Feature grid ── */
+  /* --col-count is set inline from the schema "columns" range setting */
+  .why-coffee__grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--col-count, 3), 1fr);
+    gap: 2rem;
+  }
+
+  @media (max-width: 1024px) {
+    .why-coffee__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 580px) {
+    .why-coffee__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── Feature card ── */
+  .why-coffee__card {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 2.25rem 1.75rem;
+    text-align: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .why-coffee--dark .why-coffee__card,
+  .why-coffee--accent .why-coffee__card {
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .why-coffee__card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(44, 24, 16, 0.1);
+  }
+
+  .why-coffee__icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.25rem;
+    line-height: 1;
+    display: block;
+  }
+
+  .why-coffee__card-heading {
+    font-size: 1.1rem;
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    font-weight: 700;
+    color: var(--color-brand-dark);
+    margin-bottom: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .why-coffee__card-body {
+    font-size: 0.9rem;
+    color: var(--color-muted);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .why-coffee__empty-notice {
+    text-align: center;
+    color: var(--color-muted);
+    font-style: italic;
+    font-size: 0.875rem;
+    padding: 3rem 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Why Our Coffee",
+  "tag": "section",
+  "class": "section-why-coffee",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Why Maki"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Coffee That Cares"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "We believe great coffee starts long before the roast — with the people, the soil, and the process."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns (desktop)",
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "bg_style",
+      "label": "Background style",
+      "options": [
+        { "value": "light", "label": "Light (Cream)" },
+        { "value": "dark",  "label": "Dark (Espresso)" },
+        { "value": "accent","label": "Accent (Forest Green)" }
+      ],
+      "default": "light"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon (emoji)",
+          "default": "☕",
+          "info": "Use any emoji as the icon."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Feature Heading"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "Body text",
+          "default": "A short description of this feature or benefit."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why Our Coffee",
+      "category": "Brand",
+      "settings": {
+        "eyebrow": "Why Maki",
+        "heading": "Coffee That Cares",
+        "subheading": "We believe great coffee starts long before the roast — with the people, the soil, and the process.",
+        "columns": 3,
+        "bg_style": "light"
+      },
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "🌱",
+            "heading": "Ethically Sourced",
+            "body": "We build direct relationships with farmers in Ethiopia, Colombia, and Guatemala — paying fair prices and supporting sustainable agriculture."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "🔬",
+            "heading": "Quality Tested",
+            "body": "Every batch is cupped and scored by our in-house Q-Grader before it reaches your door. Only the top 5% makes the cut."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "🔥",
+            "heading": "Fresh-Roasted",
+            "body": "We roast to order in small batches. Your beans ship within 48 hours of roasting — never sitting on a shelf for weeks."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "♻️",
+            "heading": "Sustainable Packaging",
+            "body": "Our bags are compostable and our boxes are made from 100% recycled materials. Less waste, same great coffee."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "📦",
+            "heading": "Free Shipping",
+            "body": "Orders over $35 ship free anywhere in the US. Subscription orders always ship free, no minimum."
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "💬",
+            "heading": "Expert Support",
+            "body": "Not sure which roast is right for you? Our team is here Mon–Fri to help you find your perfect cup."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

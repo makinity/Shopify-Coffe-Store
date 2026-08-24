@@ -1,0 +1,329 @@
+{% comment %}
+  footer.liquid — Maki Coffee Co.
+  Multi-column footer: brand column, nav links column, social/contact column.
+  Bottom bar with copyright and payment icons.
+{% endcomment %}
+
+<footer class="site-footer full-width">
+  <div class="site-footer__main">
+
+    {%- comment %} Column 1 — Brand identity {%- endcomment %}
+    <div class="site-footer__brand">
+      <p class="site-footer__store-name">{{ shop.name }}</p>
+
+      {%- if section.settings.tagline != blank -%}
+        <p class="site-footer__tagline">{{ section.settings.tagline | escape }}</p>
+      {%- endif -%}
+
+      {%- comment %} Social icons — link list named 'footer-social' in Shopify admin {%- endcomment %}
+      {%- if section.settings.social_menu != blank -%}
+        <nav class="site-footer__social" aria-label="Social media links">
+          {%- for link in section.settings.social_menu.links -%}
+            <a
+              href="{{ link.url }}"
+              class="site-footer__social-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="{{ link.title | escape }}"
+            >
+              {{ link.title | escape }}
+            </a>
+          {%- endfor -%}
+        </nav>
+      {%- endif -%}
+    </div>
+
+    {%- comment %} Column 2 — Primary navigation links {%- endcomment %}
+    {%- if section.settings.menu != blank -%}
+      <nav class="site-footer__nav" aria-label="Footer navigation">
+        {%- if section.settings.menu_heading != blank -%}
+          <p class="site-footer__nav-heading">{{ section.settings.menu_heading | escape }}</p>
+        {%- endif -%}
+        <ul class="site-footer__nav-list" role="list">
+          {%- for link in section.settings.menu.links -%}
+            <li>
+              <a href="{{ link.url }}" class="site-footer__nav-link">
+                {{ link.title | escape }}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    {%- comment %} Column 3 — Secondary links (policies, etc.) {%- endcomment %}
+    {%- if section.settings.secondary_menu != blank -%}
+      <nav class="site-footer__nav" aria-label="Footer secondary navigation">
+        {%- if section.settings.secondary_menu_heading != blank -%}
+          <p class="site-footer__nav-heading">{{ section.settings.secondary_menu_heading | escape }}</p>
+        {%- endif -%}
+        <ul class="site-footer__nav-list" role="list">
+          {%- for link in section.settings.secondary_menu.links -%}
+            <li>
+              <a href="{{ link.url }}" class="site-footer__nav-link">
+                {{ link.title | escape }}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+
+    {%- comment %} Column 4 — Contact / Blurb {%- endcomment %}
+    {%- if section.settings.contact_heading != blank or section.settings.contact_text != blank -%}
+      <div class="site-footer__contact">
+        {%- if section.settings.contact_heading != blank -%}
+          <p class="site-footer__nav-heading">{{ section.settings.contact_heading | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.contact_text != blank -%}
+          <p class="site-footer__contact-text">{{ section.settings.contact_text | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+
+  {%- comment %} Bottom bar — copyright + payment icons {%- endcomment %}
+  <div class="site-footer__bottom">
+    <p class="site-footer__copyright">
+      &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.
+    </p>
+
+    {%- if section.settings.show_payment_icons -%}
+      <div class="site-footer__payment" aria-label="Accepted payment methods">
+        {%- for type in shop.enabled_payment_types -%}
+          {{ type | payment_type_svg_tag: class: 'site-footer__payment-icon' }}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</footer>
+
+{% stylesheet %}
+  .site-footer {
+    background-color: var(--color-brand-dark);
+    color: rgba(255, 255, 255, 0.75);
+    margin-top: auto; /* Push footer to bottom of flex column body */
+  }
+
+  /* ── Main content area ── */
+  .site-footer__main {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 3rem;
+    padding: 4rem var(--page-margin);
+    max-width: var(--page-width);
+    margin: 0 auto;
+  }
+
+  /* ── Brand column ── */
+  .site-footer__store-name {
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 0.75rem;
+  }
+
+  .site-footer__tagline {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 1.5rem;
+    max-width: 28ch;
+  }
+
+  .site-footer__social {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .site-footer__social-link {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    text-decoration: none;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .site-footer__social-link:hover {
+    color: var(--color-brand-secondary);
+    border-color: var(--color-brand-secondary);
+  }
+
+  /* ── Nav columns ── */
+  .site-footer__nav-heading {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: 1.25rem;
+  }
+
+  .site-footer__nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .site-footer__nav-link {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .site-footer__nav-link:hover {
+    color: #FFFFFF;
+  }
+
+  /* ── Contact column ── */
+  .site-footer__contact-text {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* ── Bottom bar ── */
+  .site-footer__bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1.5rem var(--page-margin);
+    max-width: var(--page-width);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .site-footer__copyright {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .site-footer__payment {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .site-footer__payment-icon {
+    height: 1.75rem;
+    width: auto;
+    opacity: 0.6;
+    filter: brightness(0) invert(1);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1024px) {
+    .site-footer__main {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .site-footer__main {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .site-footer__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.footer",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Brand"
+    },
+    {
+      "type": "textarea",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Thoughtfully sourced. Carefully roasted. Delivered to your door."
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "text",
+      "id": "menu_heading",
+      "label": "Menu column heading",
+      "default": "Shop"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Footer menu",
+      "default": "footer"
+    },
+    {
+      "type": "text",
+      "id": "secondary_menu_heading",
+      "label": "Secondary menu heading",
+      "default": "Company"
+    },
+    {
+      "type": "link_list",
+      "id": "secondary_menu",
+      "label": "Secondary footer menu"
+    },
+    {
+      "type": "header",
+      "content": "Contact"
+    },
+    {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Contact column heading",
+      "default": "Get in Touch"
+    },
+    {
+      "type": "textarea",
+      "id": "contact_text",
+      "label": "Contact text",
+      "default": "Questions about your order?\nhello@makicoffee.com\n\nMon–Fri, 9am–5pm"
+    },
+    {
+      "type": "header",
+      "content": "Social"
+    },
+    {
+      "type": "link_list",
+      "id": "social_menu",
+      "label": "Social links menu",
+      "info": "Create a link list named 'footer-social' in Navigation with links to your social profiles."
+    },
+    {
+      "type": "header",
+      "content": "Bottom Bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show payment icons",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    {% # Inlined CSS Variables — maps settings → CSS custom properties %}
+    {% render 'css-variables' %}
+
+    {% unless settings.type_primary_font.system? %}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+      {{ settings.type_primary_font | font_url | preload_tag: as: 'font', crossorigin: 'anonymous' }}
+    {% endunless %}
+
+    {% # Critical CSS — brand palette, buttons, layout %}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+
+    {% # Chatbot CSS %}
+    {{ 'chatbot.css' | asset_url | stylesheet_tag }}
+
+    {% # SEO & social meta tags %}
+    {% render 'meta-tags' %}
+
+    {{ content_for_header }}
+  </head>
+
+  <body>
+    {% sections 'header-group' %}
+
+    <main id="main-content" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {% # Floating chatbot widget %}
+    {% render 'chatbot' %}
+
+    {% # Theme JS — animations, ATC feedback, smooth scroll %}
+    {{ 'theme.js' | asset_url | script_tag }}
+
+    {% # Chatbot JS — loaded last, after DOM is ready %}
+    {{ 'chatbot.js' | asset_url | script_tag }}
+  </body>
+</html>

@@ -1,0 +1,107 @@
+{% comment %}
+  snippets/product-card.liquid — Maki Coffee Co.
+  Reusable product card used in featured-products and collection pages.
+
+  USAGE:
+    {% render 'product-card', product: product %}
+
+  KEY CONCEPT — Snippets:
+  Snippets are small, reusable Liquid files included into sections with
+  {% render 'snippet-name', variable: value %}.
+  Unlike sections, snippets don't have their own schema. They receive data
+  via passed variables. This avoids copy-pasting the same card HTML in
+  multiple places — change it once here and it updates everywhere.
+
+  ACCEPTED VARIABLES:
+    product         {object}  Required. The Shopify product object.
+    show_atc        {boolean} Optional. Show Add to Cart button. Default true.
+    image_loading   {string}  Optional. 'lazy' (default) or 'eager'.
+{% endcomment %}
+
+{%- liquid
+  assign show_atc      = show_atc | default: true
+  assign image_loading = image_loading | default: 'lazy'
+  assign first_variant = product.first_available_variant
+  assign on_sale       = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+-%}
+
+<article class="product-card" aria-label="{{ product.title | escape }}">
+  <a href="{{ product.url }}" class="product-card__link" tabindex="-1" aria-hidden="true">
+
+    <div class="product-card__media">
+      {%- if product.featured_image != blank -%}
+        {{
+          product.featured_image
+          | image_url: width: 600
+          | image_tag:
+            class: 'product-card__image',
+            sizes: '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw',
+            widths: '300, 450, 600',
+            loading: image_loading,
+            alt: product.featured_image.alt | default: product.title | escape
+        }}
+      {%- else -%}
+        <div class="product-card__image-placeholder" aria-hidden="true">
+          <span>☕</span>
+        </div>
+      {%- endif -%}
+
+      {%- if on_sale -%}
+        <span class="product-card__badge product-card__badge--sale">Sale</span>
+      {%- elsif product.available == false -%}
+        <span class="product-card__badge product-card__badge--sold-out">Sold Out</span>
+      {%- endif -%}
+    </div>
+
+    <div class="product-card__info">
+      {%- if product.product_type != blank -%}
+        <p class="product-card__type">{{ product.product_type | escape }}</p>
+      {%- endif -%}
+
+      <h3 class="product-card__title">
+        <a href="{{ product.url }}" class="product-card__title-link">
+          {{ product.title | escape }}
+        </a>
+      </h3>
+
+      <div class="product-card__pricing" aria-label="Price">
+        {%- if on_sale -%}
+          <span class="product-card__price product-card__price--sale">
+            {{ product.price | money }}
+          </span>
+          <s class="product-card__price product-card__price--was">
+            {{ product.compare_at_price | money }}
+          </s>
+        {%- else -%}
+          <span class="product-card__price">{{ product.price | money }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+
+  </a>
+
+  {%- if show_atc -%}
+    <div class="product-card__footer">
+      {%- if product.available and first_variant != blank -%}
+        <form action="{{ routes.cart_add_url }}" method="post" class="product-card__atc-form">
+          <input type="hidden" name="id" value="{{ first_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button
+            type="submit"
+            class="btn btn--primary product-card__atc-btn"
+            aria-label="Add {{ product.title | escape }} to cart"
+          >
+            Add to Cart
+          </button>
+        </form>
+      {%- else -%}
+        <span class="product-card__unavailable">Sold Out</span>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</article>
+
+{% comment %} Styles are defined once in critical.css / featured-products.liquid {% endcomment %}

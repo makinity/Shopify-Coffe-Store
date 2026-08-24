@@ -1,0 +1,239 @@
+/** Critical CSS for the Maki Coffee Co. theme. This file is included on every page. */
+
+/* Reset styles inspired by https://www.joshwcomeau.com/css/custom-css-reset/ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-height: 100svh;
+}
+
+html:has(dialog[scroll-lock][open], details[scroll-lock][open]) {
+  overflow: hidden;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  border-radius: var(--style-border-radius-inputs);
+}
+
+select {
+  background-color: var(--color-background);
+  color: currentcolor;
+}
+
+dialog {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+p {
+  text-wrap: pretty;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+p:empty {
+  display: none;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6):first-child,
+:empty:first-child + :where(p, h1, h2, h3, h4, h5, h6) {
+  margin-block-start: 0;
+}
+
+:is(p, h1, h2, h3, h4, h5, h6):last-child,
+:where(p, h1, h2, h3, h4, h5, h6) + :has(+ :empty:last-child) {
+  margin-block-end: 0;
+}
+
+/** =====================================================
+ *  Maki Coffee Co. — Brand Tokens
+ *  Palette: Warm espresso browns, cream, deep forest green accent
+ * ===================================================== */
+
+:root {
+  /* Brand palette */
+  --color-brand-primary:      #6B3A2A;  /* espresso brown — buttons, links */
+  --color-brand-secondary:    #C8965A;  /* caramel gold — highlights, hover */
+  --color-brand-accent:       #2D4A3E;  /* deep forest green — accents */
+  --color-brand-cream:        #FAF7F2;  /* warm cream — page background */
+  --color-brand-dark:         #2C1810;  /* dark roast — headings, text */
+  --color-brand-light-brown:  #E8D5C0;  /* light latte — borders, cards */
+  --color-brand-muted:        #8B6B5A;  /* muted brown — secondary text */
+  --color-brand-white:        #FFFFFF;
+
+  /* Semantic aliases */
+  --color-background:   var(--color-brand-cream);
+  --color-foreground:   var(--color-brand-dark);
+  --color-primary:      var(--color-brand-primary);
+  --color-primary-hover: var(--color-brand-secondary);
+  --color-border:       var(--color-brand-light-brown);
+  --color-muted:        var(--color-brand-muted);
+}
+
+/** Theme base styles */
+body {
+  font-family: var(--font-body--family, 'DM Sans', var(--font-primary--family), sans-serif);
+  font-size: 1rem;
+  line-height: 1.65;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-brand-dark);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+/** =====================================================
+ *  Button Styles — reusable across sections
+ * ===================================================== */
+
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border: none;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.25s ease, transform 0.15s ease;
+}
+
+.btn--primary {
+  background-color: var(--color-brand-primary);
+  color: var(--color-brand-white);
+}
+
+.btn--primary:hover {
+  background-color: var(--color-brand-dark);
+  color: var(--color-brand-white);
+  transform: translateY(-1px);
+}
+
+.btn--secondary {
+  background-color: transparent;
+  color: var(--color-brand-primary);
+  border: 2px solid var(--color-brand-primary);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-brand-primary);
+  color: var(--color-brand-white);
+}
+
+.btn--light {
+  background-color: var(--color-brand-white);
+  color: var(--color-brand-primary);
+}
+
+.btn--light:hover {
+  background-color: var(--color-brand-cream);
+  color: var(--color-brand-dark);
+}
+
+/** =====================================================
+ *  Section layout utilities (Skeleton theme pattern)
+ * ===================================================== */
+
+/**
+ * Setup a grid that enables both full-width and constrained layouts.
+ * Full-width sections break out of the content column.
+ */
+.shopify-section {
+  --content-width: min(
+    calc(var(--page-width) - var(--page-margin) * 2),
+    calc(100% - var(--page-margin) * 2)
+  );
+  --content-margin: minmax(var(--page-margin), 1fr);
+  --content-grid: var(--content-margin) var(--content-width) var(--content-margin);
+
+  position: relative;
+  grid-template-columns: var(--content-grid);
+  display: grid;
+  width: 100%;
+}
+
+/* Default: children stay in the center column */
+.shopify-section > * {
+  grid-column: 2;
+}
+
+/* Full-width children span the viewport */
+.shopify-section > .full-width {
+  grid-column: 1 / -1;
+}
+
+/** =====================================================
+ *  Utility classes
+ * ===================================================== */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.section-heading {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+  color: var(--color-brand-dark);
+  margin-bottom: 0.5rem;
+}
+
+.section-subheading {
+  font-size: 1rem;
+  color: #6B5A4A;
+  max-width: 55ch;
+  margin-bottom: 2rem;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}

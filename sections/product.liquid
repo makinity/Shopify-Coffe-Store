@@ -1,0 +1,568 @@
+{% comment %}
+  product.liquid — Maki Coffee Co.
+  Full product page: image gallery, variant picker, add-to-cart form,
+  description, and a "Tasting Notes" or "Brewing Guide" block.
+
+  KEY CONCEPT — product.selected_or_first_available_variant:
+  This Liquid object always returns the variant currently selected
+  via URL params (?variant=ID), or falls back to the first available one.
+  It's the correct way to pre-select a variant on page load.
+
+  KEY CONCEPT — name="id" on the variant select:
+  Shopify's cart system expects the POST body to contain `id` = variant ID
+  and `quantity`. The {% form 'product' %} tag handles the action URL.
+{% endcomment %}
+
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+
+<div class="product-page">
+
+  {%- comment %} Left — Image gallery {%- endcomment %}
+  <div class="product-page__gallery">
+    {%- if product.images.size > 0 -%}
+
+      {%- comment %} Main featured image {%- endcomment %}
+      <div class="product-page__main-image-wrapper" id="product-main-image">
+        {{
+          product.featured_image
+          | image_url: width: 900
+          | image_tag:
+            class: 'product-page__main-image',
+            id: 'product-featured-image',
+            sizes: '(min-width: 1024px) 45vw, 100vw',
+            widths: '450, 700, 900',
+            loading: 'eager',
+            alt: product.featured_image.alt | default: product.title | escape
+        }}
+      </div>
+
+      {%- comment %} Thumbnail strip (only if more than 1 image) {%- endcomment %}
+      {%- if product.images.size > 1 -%}
+        <div class="product-page__thumbnails" role="list" aria-label="Product images">
+          {%- for image in product.images limit: 6 -%}
+            <button
+              type="button"
+              class="product-page__thumb{% if forloop.first %} is-active{% endif %}"
+              data-image-url="{{ image | image_url: width: 900 }}"
+              data-image-alt="{{ image.alt | default: product.title | escape }}"
+              aria-label="View image {{ forloop.index }}"
+            >
+              {{
+                image
+                | image_url: width: 160
+                | image_tag:
+                  widths: '80, 160',
+                  loading: 'lazy',
+                  alt: image.alt | default: product.title | escape
+              }}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+    {%- else -%}
+      <div class="product-page__image-placeholder">
+        <span>☕</span>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- comment %} Right — Product info & purchase form {%- endcomment %}
+  <div class="product-page__info">
+
+    {%- if product.product_type != blank -%}
+      <p class="product-page__type">{{ product.product_type | escape }}</p>
+    {%- endif -%}
+
+    <h1 class="product-page__title">{{ product.title | escape }}</h1>
+
+    {%- comment %} Price — shows sale price + strikethrough if discounted {%- endcomment %}
+    <div class="product-page__pricing" id="product-price">
+      {%- if current_variant.compare_at_price > current_variant.price -%}
+        <span class="product-page__price product-page__price--sale">
+          {{ current_variant.price | money }}
+        </span>
+        <s class="product-page__price product-page__price--was">
+          {{ current_variant.compare_at_price | money }}
+        </s>
+        <span class="product-page__badge">
+          Save {{ current_variant.compare_at_price | minus: current_variant.price | money }}
+        </span>
+      {%- else -%}
+        <span class="product-page__price">{{ current_variant.price | money }}</span>
+      {%- endif -%}
+    </div>
+
+    {%- comment %} Purchase form {%- endcomment %}
+    {% form 'product', product, class: 'product-page__form', id: 'product-form' %}
+
+      {%- comment %}
+        Variant picker — only shown when there are multiple variants.
+        The select name="id" maps directly to Shopify's cart line item ID.
+      {%- endcomment %}
+      {%- unless product.has_only_default_variant -%}
+        <div class="product-page__variants">
+          {%- for option in product.options_with_values -%}
+            <fieldset class="product-page__option">
+              <legend class="product-page__option-label">{{ option.name | escape }}</legend>
+              <div class="product-page__option-values">
+                {%- for value in option.values -%}
+                  <label class="product-page__option-value">
+                    <input
+                      type="radio"
+                      name="{{ option.name }}"
+                      value="{{ value | escape }}"
+                      class="product-page__option-radio visually-hidden"
+                      {% if option.selected_value == value %}checked{% endif %}
+                    >
+                    <span class="product-page__option-btn">{{ value | escape }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endfor -%}
+
+          {%- comment %} Hidden select — actual variant ID sent on form submit {%- endcomment %}
+          <select name="id" id="product-variant-select" class="visually-hidden" aria-label="Variant">
+            {%- for variant in product.variants -%}
+              <option
+                value="{{ variant.id }}"
+                {% if variant == current_variant %}selected{% endif %}
+                {% unless variant.available %}disabled{% endunless %}
+                data-variant-price="{{ variant.price }}"
+                data-variant-compare-price="{{ variant.compare_at_price }}"
+              >
+                {{ variant.title | escape }} — {{ variant.price | money }}
+              </option>
+            {%- endfor -%}
+          </select>
+        </div>
+      {%- endunless -%}
+
+      {%- comment %} Quantity selector {%- endcomment %}
+      <div class="product-page__quantity">
+        <label for="product-quantity" class="product-page__quantity-label">Quantity</label>
+        <div class="product-page__quantity-wrapper">
+          <button type="button" class="product-page__qty-btn" data-action="decrease" aria-label="Decrease quantity">−</button>
+          <input
+            id="product-quantity"
+            type="number"
+            name="quantity"
+            value="1"
+            min="1"
+            class="product-page__qty-input"
+            aria-label="Quantity"
+          >
+          <button type="button" class="product-page__qty-btn" data-action="increase" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+
+      {%- comment %} Add to cart / sold out state {%- endcomment %}
+      {%- if current_variant.available -%}
+        <button type="submit" name="add" class="btn btn--primary product-page__atc">
+          Add to Cart
+        </button>
+      {%- else -%}
+        <button type="button" class="btn btn--primary product-page__atc" disabled>
+          Sold Out
+        </button>
+      {%- endif -%}
+
+      {{ form | payment_button }}
+
+    {% endform %}
+
+    {%- comment %} Short description / tasting notes block {%- endcomment %}
+    {%- if product.description != blank -%}
+      <div class="product-page__description rte">
+        <h2 class="product-page__desc-heading">About this Roast</h2>
+        {{ product.description }}
+      </div>
+    {%- endif -%}
+
+    {%- comment %} Trust badges {%- endcomment %}
+    <ul class="product-page__trust" role="list" aria-label="Shipping & freshness info">
+      <li>🌱 <span>Ethically sourced, direct trade</span></li>
+      <li>🔥 <span>Roasted fresh within 48 hours of shipping</span></li>
+      <li>📦 <span>Free shipping on orders over $35</span></li>
+    </ul>
+
+  </div>
+</div>
+
+{% javascript %}
+  // ── Thumbnail gallery switcher ──────────────────────────────────────
+  document.querySelectorAll('.product-page__thumb').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var featuredImg = document.getElementById('product-featured-image');
+      if (!featuredImg) return;
+
+      // Swap src
+      featuredImg.src = this.dataset.imageUrl;
+      featuredImg.alt = this.dataset.imageAlt || '';
+
+      // Update active state
+      document.querySelectorAll('.product-page__thumb').forEach(function (b) {
+        b.classList.remove('is-active');
+      });
+      this.classList.add('is-active');
+    });
+  });
+
+  // ── Quantity stepper ────────────────────────────────────────────────
+  document.querySelectorAll('.product-page__qty-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input  = document.getElementById('product-quantity');
+      var action = this.dataset.action;
+      var val    = parseInt(input.value, 10) || 1;
+
+      if (action === 'increase') input.value = val + 1;
+      if (action === 'decrease' && val > 1) input.value = val - 1;
+    });
+  });
+
+  // ── Variant radio → hidden select sync ─────────────────────────────
+  // When a radio option changes, find the matching variant and update the
+  // hidden select + price display.
+  (function () {
+    var form    = document.getElementById('product-form');
+    var select  = document.getElementById('product-variant-select');
+    var priceEl = document.getElementById('product-price');
+    if (!form || !select) return;
+
+    function getSelectedOptions() {
+      var options = {};
+      form.querySelectorAll('input[type="radio"]:checked').forEach(function (r) {
+        options[r.name] = r.value;
+      });
+      return options;
+    }
+
+    function findMatchingVariant() {
+      var selected = getSelectedOptions();
+      return Array.from(select.options).find(function (opt) {
+        // Build the variant title from selected option values
+        var parts = Object.values(selected).join(' / ');
+        return opt.textContent.indexOf(parts) > -1 && !opt.disabled;
+      });
+    }
+
+    form.querySelectorAll('input[type="radio"]').forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        var match = findMatchingVariant();
+        if (match) {
+          select.value = match.value;
+          // Optionally update price display
+          if (priceEl && match.dataset.variantPrice) {
+            // Minimal price update — format with Shopify's money setting
+            var price = parseInt(match.dataset.variantPrice, 10);
+            var formatted = '$' + (price / 100).toFixed(2);
+            var priceSpan = priceEl.querySelector('.product-page__price');
+            if (priceSpan) priceSpan.textContent = formatted;
+          }
+        }
+      });
+    });
+  })();
+{% endjavascript %}
+
+{% stylesheet %}
+  .product-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    padding: 4rem 0;
+    align-items: start;
+  }
+
+  /* ── Gallery ── */
+  .product-page__main-image-wrapper {
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--color-brand-light-brown);
+    aspect-ratio: 1 / 1;
+  }
+
+  .product-page__main-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.2s ease;
+  }
+
+  .product-page__thumbnails {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .product-page__thumb {
+    width: 5rem;
+    height: 5rem;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .product-page__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .product-page__thumb:hover,
+  .product-page__thumb.is-active {
+    border-color: var(--color-brand-primary);
+  }
+
+  .product-page__image-placeholder {
+    aspect-ratio: 1 / 1;
+    background-color: var(--color-brand-light-brown);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+  }
+
+  /* ── Info ── */
+  .product-page__type {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-brand-secondary);
+    margin-bottom: 0.5rem;
+  }
+
+  .product-page__title {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    color: var(--color-brand-dark);
+    margin-bottom: 1rem;
+    line-height: 1.15;
+  }
+
+  /* Pricing */
+  .product-page__pricing {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+  }
+
+  .product-page__price {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--color-brand-primary);
+  }
+
+  .product-page__price--sale { color: #c0392b; }
+
+  .product-page__price--was {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .product-page__badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    background-color: var(--color-brand-primary);
+    color: #fff;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Variant options */
+  .product-page__variants {
+    margin-bottom: 1.5rem;
+  }
+
+  .product-page__option {
+    border: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+  }
+
+  .product-page__option-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-dark);
+    margin-bottom: 0.6rem;
+  }
+
+  .product-page__option-values {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .product-page__option-btn {
+    display: inline-block;
+    padding: 0.45rem 1rem;
+    border: 1.5px solid var(--color-border);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--color-brand-dark);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    user-select: none;
+  }
+
+  .product-page__option-radio:checked + .product-page__option-btn {
+    border-color: var(--color-brand-primary);
+    background-color: var(--color-brand-primary);
+    color: #FFFFFF;
+  }
+
+  .product-page__option-value:hover .product-page__option-btn {
+    border-color: var(--color-brand-primary);
+  }
+
+  /* Quantity */
+  .product-page__quantity {
+    margin-bottom: 1.25rem;
+  }
+
+  .product-page__quantity-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-brand-dark);
+    margin-bottom: 0.6rem;
+  }
+
+  .product-page__quantity-wrapper {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--color-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .product-page__qty-btn {
+    width: 2.5rem;
+    height: 2.75rem;
+    border: none;
+    background: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--color-brand-dark);
+    transition: background-color 0.15s ease;
+  }
+
+  .product-page__qty-btn:hover {
+    background-color: var(--color-brand-light-brown);
+  }
+
+  .product-page__qty-input {
+    width: 3.5rem;
+    height: 2.75rem;
+    text-align: center;
+    border: none;
+    border-left: 1.5px solid var(--color-border);
+    border-right: 1.5px solid var(--color-border);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-brand-dark);
+    -moz-appearance: textfield;
+  }
+
+  .product-page__qty-input::-webkit-inner-spin-button,
+  .product-page__qty-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+  }
+
+  /* ATC button */
+  .product-page__atc {
+    width: 100%;
+    font-size: 1rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    letter-spacing: 0.08em;
+  }
+
+  .product-page__atc:disabled {
+    background-color: var(--color-muted);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Description */
+  .product-page__description {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .product-page__desc-heading {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-brand-dark);
+    margin-bottom: 1rem;
+  }
+
+  .product-page__description.rte {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    line-height: 1.75;
+  }
+
+  .product-page__description.rte p + p {
+    margin-top: 0.75em;
+  }
+
+  /* Trust badges */
+  .product-page__trust {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .product-page__trust li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .product-page {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

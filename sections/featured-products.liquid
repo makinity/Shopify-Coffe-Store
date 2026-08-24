@@ -1,0 +1,353 @@
+{% comment %}
+  featured-products.liquid — Maki Coffee Co.
+  Homepage product grid. Renders cards using the product-card snippet.
+
+  KEY CONCEPT — {% render %} vs {% include %}:
+  Always use {% render %} (not the deprecated {% include %}).
+  render creates an isolated scope — variables defined outside don't
+  leak in, and the snippet can't accidentally modify parent variables.
+{% endcomment %}
+
+<div class="featured-products">
+  <div class="featured-products__header">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="featured-products__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+
+    <h2 class="section-heading">{{ section.settings.heading | escape }}</h2>
+
+    {%- if section.settings.subheading != blank -%}
+      <p class="section-subheading">{{ section.settings.subheading | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- assign featured_collection = collections[section.settings.collection] -%}
+
+  {%- if featured_collection != blank and featured_collection.products.size > 0 -%}
+
+    <ul class="featured-products__grid product-grid" role="list">
+      {%- for product in featured_collection.products limit: section.settings.product_count -%}
+        <li>
+          {% render 'product-card',
+            product: product,
+            show_atc: true,
+            image_loading: 'lazy'
+          %}
+        </li>
+      {%- endfor -%}
+    </ul>
+
+    {%- if section.settings.show_view_all -%}
+      <div class="featured-products__footer">
+        <a href="{{ featured_collection.url }}" class="btn btn--secondary">
+          {{ section.settings.view_all_label | default: 'View All Coffees' | escape }}
+        </a>
+      </div>
+    {%- endif -%}
+
+  {%- else -%}
+    {%- comment %} Dev placeholder — shown in theme editor before a collection is linked {%- endcomment %}
+    <ul class="featured-products__grid product-grid product-grid--placeholder" role="list">
+      {%- for i in (1..4) -%}
+        <li>
+          <article class="product-card product-card--placeholder">
+            <div class="product-card__media">
+              <div class="product-card__image-placeholder" aria-hidden="true"><span>☕</span></div>
+            </div>
+            <div class="product-card__info">
+              <p class="product-card__type">Single Origin</p>
+              <h3 class="product-card__title">
+                <span class="product-card__title-link">Example Coffee</span>
+              </h3>
+              <div class="product-card__pricing">
+                <span class="product-card__price">$18.00</span>
+              </div>
+            </div>
+          </article>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <p class="featured-products__notice">
+      Select a collection in the theme editor to display products here.
+    </p>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  /* ── Section wrapper ── */
+  .featured-products {
+    padding: 5rem 0;
+  }
+
+  .featured-products__header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .featured-products__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-brand-secondary);
+    margin-bottom: 0.75rem;
+  }
+
+  /* ── Product grid (shared with collection page) ── */
+  .product-grid {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.75rem;
+  }
+
+  @media (max-width: 1024px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .product-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── Product Card ── */
+  .product-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: box-shadow 0.25s ease, transform 0.2s ease;
+  }
+
+  .product-card:hover {
+    box-shadow: 0 8px 28px rgba(44, 24, 16, 0.12);
+    transform: translateY(-3px);
+  }
+
+  .product-card__link {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* Media */
+  .product-card__media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: var(--color-brand-light-brown);
+    flex-shrink: 0;
+  }
+
+  .product-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .product-card:hover .product-card__image {
+    transform: scale(1.04);
+  }
+
+  .product-card__image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+  }
+
+  /* Badges */
+  .product-card__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .product-card__badge--sale {
+    background-color: var(--color-brand-primary);
+    color: #FFFFFF;
+  }
+
+  .product-card__badge--sold-out {
+    background-color: var(--color-brand-muted);
+    color: #FFFFFF;
+  }
+
+  /* Info */
+  .product-card__info {
+    padding: 1.1rem 1.1rem 0.5rem;
+    flex: 1;
+  }
+
+  .product-card__type {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-brand-secondary);
+    margin-bottom: 0.3rem;
+  }
+
+  .product-card__title {
+    font-size: 1rem;
+    font-family: var(--font-primary--family, 'Playfair Display', Georgia, serif);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+  }
+
+  .product-card__title-link {
+    color: var(--color-brand-dark);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .product-card__title-link:hover {
+    color: var(--color-brand-primary);
+  }
+
+  .product-card__pricing {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .product-card__price {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-brand-primary);
+  }
+
+  .product-card__price--sale {
+    color: #c0392b;
+  }
+
+  .product-card__price--was {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  /* Footer / ATC */
+  .product-card__footer {
+    padding: 0.75rem 1.1rem 1.1rem;
+  }
+
+  .product-card__atc-btn {
+    width: 100%;
+    text-align: center;
+    font-size: 0.8rem;
+    padding: 0.65rem 1rem;
+  }
+
+  .product-card__unavailable {
+    display: block;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+    font-style: italic;
+    padding: 0.65rem 0;
+  }
+
+  /* Misc */
+  .featured-products__footer {
+    text-align: center;
+    margin-top: 3rem;
+  }
+
+  .featured-products__notice {
+    text-align: center;
+    color: var(--color-muted);
+    font-style: italic;
+    font-size: 0.875rem;
+    margin-top: 1rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Featured Products",
+  "tag": "section",
+  "class": "section-featured-products",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow label",
+      "default": "Our Selection"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading",
+      "default": "The Maki Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Explore our signature roasts, ethically sourced from farms around the world."
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection to display"
+    },
+    {
+      "type": "range",
+      "id": "product_count",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "label": "Number of products",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Footer link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show \"View All\" button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "Button label",
+      "default": "View All Coffees"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Products",
+      "category": "Products"
+    }
+  ]
+}
+{% endschema %}
